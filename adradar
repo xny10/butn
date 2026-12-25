@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Launcher AdRadar Lite CLI. Boleh dipanggil dari folder mana pun atau lewat symlink.
+DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+if [ ! -x "$DIR/.venv/bin/python" ]; then
+  echo "Jalankan $DIR/install_ubuntu.sh terlebih dahulu." >&2
+  exit 1
+fi
+exec "$DIR/.venv/bin/python" "$DIR/run.py" "$@"

@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const code=fs.readFileSync(require('node:path').join(__dirname,'../lite/scroll_feed.js'),'utf8');
+const outer={scrollTop:0,scrollHeight:10000,clientHeight:800,scrollBy(x,y){this.scrollTop+=y;}};
+const inner={scrollTop:0,scrollHeight:20000,clientHeight:600,parentElement:null,closest:()=>null,scrollBy(x,y){this.scrollTop+=y;}};
+const document={scrollingElement:outer,elementFromPoint:()=>inner};
+const fn=vm.runInNewContext(code,{document,innerWidth:1200,innerHeight:800,getComputedStyle:()=>({overflowY:'auto'})});
+assert.equal(fn(1).moved,480);assert.equal(outer.scrollTop,0);
+assert.equal(fn(-0.8).moved,-384);
+document.elementFromPoint=()=>null;assert.equal(fn(1).moved,640);
+const short={...inner,scrollTop:0,scrollHeight:350,clientHeight:300};
+document.elementFromPoint=(x,y)=>y < 500 ? short : null;
+assert.equal(fn(1).moved,240);
+console.log('Nested feed, reverse recovery, document fallback and shorter panel passed');
